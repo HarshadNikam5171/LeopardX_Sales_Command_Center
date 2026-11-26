@@ -1,0 +1,345 @@
+
+<template>
+    <section class="visit-container">
+
+        <!-- ===================================================== -->
+        <!-- PAGE HEADER                                            -->
+        <!-- ===================================================== -->
+        <div class="page-heading">
+            <p class="eyebrow">FIELD SALES OPERATIONS</p>
+            <h2>Sales Visit Management</h2>
+            <p class="page-description">
+                View and monitor field sales visits.
+            </p>
+        </div>
+
+
+        <!-- ===================================================== -->
+        <!-- LOADING STATE                                           -->
+        <!-- lwc:if={isLoading} shows spinner while data loads.      -->
+        <!-- ===================================================== -->
+        <template lwc:if={isLoading}>
+            <div class="visit-content">
+
+                <lightning-spinner
+                    alternative-text="Loading visits"
+                    size="medium">
+                </lightning-spinner>
+
+                <p>Loading Sales Visits...</p>
+            </div>
+        </template>
+
+
+        <!-- ===================================================== -->
+        <!-- ERROR STATE                                             -->
+        <!-- lwc:elseif={errorMessage} displays error if Apex fails. -->
+        <!-- ===================================================== -->
+        <template lwc:elseif={errorMessage}>
+            <div class="visit-content">
+
+                <lightning-icon
+                    icon-name="utility:error"
+                    variant="error"
+                    size="large">
+                </lightning-icon>
+
+                <p>{errorMessage}</p>
+            </div>
+        </template>
+
+
+        <!-- ===================================================== -->
+        <!-- CREATE NEW SALES VISIT FORM                              -->
+        <!-- Display this section only when showNewVisitForm is true. -->
+        <!-- ===================================================== -->
+        <template lwc:if={showNewVisitForm}>
+
+            <section class="new-visit-panel">
+
+                <!-- Form Header -->
+                <div class="visit-content">
+                    <h2>Create New Sales Visit</h2>
+                    <p>
+                        Enter the customer visit details below.
+                    </p>
+                </div>
+
+                <!-- Close Form Action -->
+                <div class="visit-toolbar">
+                    <lightning-button
+                        label="Close"
+                        variant="neutral"
+                        onclick={handleCloseForm}>
+                    </lightning-button>
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- NATIVE SALESFORCE RECORD CREATION FORM             -->
+                <!-- lightning-record-edit-form handles record creation -->
+                <!-- using Salesforce field metadata and validations.   -->
+                <!-- ================================================= -->
+                <lightning-record-edit-form
+                    object-api-name="Sales_Visit__c"
+                    onsubmit={handleSubmit}
+                    onsuccess={handleSaveSuccess}>
+
+                    <!-- Display loading indicator while record is being saved -->
+                        <template lwc:if={isSaving}>
+                            <div class="visit-content">
+                                <lightning-spinner
+                                    alternative-text="Saving Sales Visit"
+                                    size="medium">
+                                </lightning-spinner>
+                                <p>Saving Sales Visit...</p>
+                            </div>
+                        </template>
+
+                    
+
+                        <!-- Customer Account -->
+                        <lightning-input-field
+                            field-name="Account__c">
+                        </lightning-input-field>
+
+                        <!-- Assigned Sales Officer -->
+                        <lightning-input-field
+                            field-name="Sales_Officer__c">
+                        </lightning-input-field>
+
+                        <!-- Visit Date -->
+                        <lightning-input-field
+                            field-name="Visit_Date__c">
+                        </lightning-input-field>
+
+                        <!-- Visit Purpose -->
+                        <lightning-input-field
+                            field-name="Visit_Purpose__c">
+                        </lightning-input-field>
+
+                        <!-- Visit Outcome -->
+                        <lightning-input-field
+                            field-name="Visit_Outcome__c">
+                        </lightning-input-field>
+
+                        <!-- Visit Remarks -->
+                        <lightning-input-field
+                            field-name="Remarks__c">
+                        </lightning-input-field>
+
+
+                        <!-- ================================================= -->
+                        <!-- FORM ACTIONS                                      -->
+                        <!-- ================================================= -->
+                        <div class="visit-toolbar">
+
+                            <!-- Submit the record form -->
+                            <lightning-button
+                                label="Save Visit"
+                                variant="brand"
+                                type="submit"
+                                disabled={isSaving}>
+                            </lightning-button>
+
+                            <!-- Close without saving -->
+                            <lightning-button
+                                label="Cancel"
+                                variant="neutral"
+                                onclick={handleCloseForm}>
+                            </lightning-button>
+
+                        </div>
+
+                   
+
+                </lightning-record-edit-form>
+
+            </section>
+        </template>
+
+
+        <!-- ===================================================== -->
+        <!-- VISIT TABLE / LIST VIEW                                 -->
+        <!-- lwc:else displays the table when the form is hidden.    -->
+        <!-- ===================================================== -->
+        <template lwc:else>
+
+            <div class="visit-table-container">
+
+                <!-- Table Header and Toolbar -->
+                <div class="table-heading">
+
+                    <!-- Table Title and Record Count -->
+                    <div>
+                        <h3>Recent Visits</h3>
+                        <span>
+                            Total Records: {filteredVisits.length}
+                        </span>
+                    </div>
+
+
+                    <!-- Create New Visit Button -->
+                    <lightning-button
+                        label="New Visit"
+                        variant="brand"
+                        icon-name="utility:add"
+                        onclick={handleNewVisit}>
+                    </lightning-button>
+
+
+                    <!-- Search Visits -->
+                    <!-- Search filters records using filteredVisits getter. -->
+                    <lightning-input
+                        type="search"
+                        label="Search Visits"
+                        placeholder="Search visit, account, officer..."
+                        value={searchTerm}
+                        onchange={handleSearch}>
+                    </lightning-input>
+
+
+                    <!-- Refresh Visit Records -->
+                    <!-- Refreshes data from Apex without browser reload. -->
+                    <lightning-button
+                        label="Refresh"
+                        icon-name="utility:refresh"
+                        onclick={handleRefresh}>
+                    </lightning-button>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- DATA TABLE                                         -->
+                <!-- ================================================= -->
+
+                <!--
+                    data={filteredVisits} supplies filtered records.
+                    columns={columns} supplies column configuration.
+                    key-field="Id" identifies each record uniquely.
+                    Salesforce renders the table using lightning-datatable.
+                -->
+
+                <!-- Display table when matching records exist -->
+                <template lwc:if={filteredVisits.length}>
+
+                    <!-- Sales Visit Datatable with row actions -->
+                        <lightning-datatable
+                            key-field="Id"
+                            data={filteredVisits}
+                            columns={columns}
+                            hide-checkbox-column
+                            onrowaction={handleRowAction}>
+                        </lightning-datatable>
+                        <!-- The onrowaction event connects the delete icon to your JavaScript handler. -->
+
+                </template>
+
+
+                <!-- ================================================= -->
+                <!-- EMPTY DATA STATE                                   -->
+                <!-- ================================================= -->
+
+                <!-- Show message when no visits exist in Salesforce -->
+                <template lwc:elseif={hasNoVisits}>
+
+                    <div class="visit-content">
+
+                        <lightning-icon
+                            icon-name="utility:info"
+                            size="large">
+                        </lightning-icon>
+
+                        <p>No Sales Visits are available yet.</p>
+
+                    </div>
+
+                </template>
+
+
+                <!-- ================================================= -->
+                <!-- EMPTY SEARCH RESULT STATE                          -->
+                <!-- ================================================= -->
+
+                <!-- Show message when search has no matches -->
+                <template lwc:else>
+
+                    <div class="visit-content">
+
+                        <lightning-icon
+                            icon-name="utility:search"
+                            size="large">
+                        </lightning-icon>
+
+                        <p>No matching visits found.</p>
+
+                    </div>
+
+                </template>
+
+            </div>
+
+        </template>
+
+        
+<!-- ============================================================= -->
+<!-- LEARNING NOTES                                                 -->
+<!-- ============================================================= -->
+
+<!--
+1. Why do we use lightning-datatable?
+
+   It is a standard Salesforce Lightning component.
+
+   Instead of manually creating rows, pagination styling,
+   column structures and data rendering, Salesforce provides
+   this component.
+
+   We supply:
+
+   - data         -> our records.
+   - columns      -> our column configuration.
+   - key-field    -> unique record identifier.
+
+   Salesforce handles the table rendering.
+
+
+2. Why do we use lightning-record-edit-form?
+
+   It provides a native Salesforce record creation form.
+
+   - object-api-name specifies the Salesforce object.
+   - lightning-input-field loads the field automatically.
+   - onsuccess executes our handler after successful creation.
+   - type="submit" submits the record.
+
+
+3. Why do we use lwc:if and lwc:else?
+
+   They conditionally render elements based on JavaScript
+   properties.
+
+   - isLoading       -> loading state.
+   - errorMessage    -> error state.
+   - showNewVisitForm -> creation form.
+   - lwc:else        -> visit list.
+
+
+4. Why do we use filteredVisits?
+
+   It allows the datatable to display records based on the
+   user's search term instead of displaying every record.
+
+
+5. Why are empty states important?
+
+   They provide meaningful feedback instead of displaying
+   an empty screen when records are missing or a search
+   returns no matching records.
+-->
+
+
+    </section>
+</template>
+

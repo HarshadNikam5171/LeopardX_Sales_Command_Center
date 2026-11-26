@@ -1,0 +1,288 @@
+<template>
+    <section class="performance-container">
+
+        <!-- Dashboard heading -->
+        <div class="performance-header">
+            <div>
+                <p class="eyebrow">SALES INTELLIGENCE</p>
+                <h1>Team Performance</h1>
+                <p class="subtitle">
+                    Monthly salesperson performance and target achievement
+                </p>
+            </div>
+
+            <!-- Refresh button -->
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                alternative-text="Refresh performance"
+                title="Refresh performance"
+                onclick={handleRefresh}
+                disabled={isLoading}>
+            </lightning-button-icon>
+        </div>
+
+        <!-- Loading indicator -->
+        <template lwc:if={isLoading}>
+            <div class="loading-container">
+                <lightning-spinner
+                    alternative-text="Loading team performance"
+                    size="medium">
+                </lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Error message -->
+        <template lwc:if={errorMessage}>
+            <div class="error-container">
+                <lightning-icon
+                    icon-name="utility:error"
+                    size="small">
+                </lightning-icon>
+
+                <p>{errorMessage}</p>
+            </div>
+        </template>
+
+        <!-- Team KPI summary cards -->
+<div class="kpi-grid">
+
+    <template for:each={kpiCards} for:item="card">
+        <article key={card.id} class={card.cssClass}>
+
+            <div class="kpi-top">
+                <div class="kpi-icon">
+                    <lightning-icon
+                        icon-name={card.icon}
+                        size="small">
+                    </lightning-icon>
+                </div>
+
+                <span class="kpi-label">
+                    {card.label}
+                </span>
+            </div>
+
+            <div class="kpi-value">
+                {card.value}
+            </div>
+
+            <div class="kpi-subtitle">
+                {card.subtitle}
+            </div>
+
+        </article>
+    </template>
+
+</div>
+
+        <!-- Revenue Analytics Chart -->
+<template if:true={revenueChartData.length}>
+    <section class="revenue-analytics-card">
+
+        <div class="analytics-header">
+            <div>
+                <h2>Revenue by Salesperson</h2>
+                <p>Closed Won revenue comparison</p>
+            </div>
+        </div>
+
+        <div class="revenue-chart">
+
+            <template for:each={revenueChartData} for:item="employee">
+                <div key={employee.employeeId} class="revenue-chart-row">
+
+                    <div class="revenue-chart-label">
+                        {employee.employeeName}
+                    </div>
+
+                    <div class="revenue-chart-track">
+                        <div class={employee.barClass}></div>
+                    </div>
+
+                    <div class="revenue-chart-value">
+                        {employee.revenue}
+                    </div>
+
+                </div>
+            </template>
+
+        </div>
+
+    </section>
+</template> 
+
+        <!-- Target vs Achieved Analytics -->
+<template if:true={targetChartData.length}>
+    <section class="target-analytics-card">
+
+        <div class="analytics-header">
+            <div>
+                <h2>Target vs Achieved</h2>
+                <p>Approved monthly target compared with Closed Won revenue</p>
+            </div>
+        </div>
+
+        <div class="target-chart">
+
+            <template for:each={targetChartData} for:item="employee">
+                <div key={employee.employeeId} class="target-chart-row">
+
+                    <div class="target-chart-label">
+                        {employee.employeeName}
+                    </div>
+
+                    <div class="target-chart-content">
+
+                        <div class="target-chart-track">
+                            <div class={employee.barClass}></div>
+                        </div>
+
+                        <div class="target-chart-details">
+                            <span>Achieved: {employee.achieved}</span>
+                            <span>Target: {employee.target}</span>
+                            <span>{employee.percentage}%</span>
+                        </div>
+
+                    </div>
+
+                </div>
+            </template>
+
+        </div>
+
+    </section>
+</template>
+
+        <!-- Performance table -->
+        <template lwc:if={hasData}>
+            <div class="table-card">
+
+                <div class="table-heading">
+                    <div>
+                        <h2>Salesperson Ranking</h2>
+                        <p>Ranked by Closed Won revenue</p>
+                    </div>
+
+                    <!-- Search salesperson by name -->
+                    <div class="performance-search">
+                        <lightning-input
+                            type="search"
+                            label="Search Salesperson"
+                            placeholder="Enter employee name..."
+                            value={searchTerm}
+                            onchange={handleSearch}>
+                        </lightning-input>
+                    </div>
+
+                    <span class="record-count">
+                        {filteredPerformanceData.length} Employees
+                    </span>
+                </div>
+
+                <div class="table-scroll">
+
+                    <table class="performance-table">
+
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Salesperson</th>
+                                <th>Won Revenue</th>
+                                <th>Deals</th>
+                                <th>Pipeline</th>
+                                <th>Target</th>
+                                <th>Achievement</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <!-- Display matching employees -->
+                            <template lwc:if={hasFilteredData}>
+                                <template
+                                    for:each={filteredPerformanceData}
+                                    for:item="row">
+
+                                    <tr key={row.rowKey}>
+
+                                        <td>
+                                            <span class="rank-badge">
+                                                #{row.rank}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <div class="employee-cell">
+                                                <lightning-icon
+                                                    icon-name="standard:user"
+                                                    size="small">
+                                                </lightning-icon>
+
+                                                <span class="employee-name">
+                                                    {row.employeeName}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <span class="revenue-value">
+                                                {row.formattedRevenue}
+                                            </span>
+                                        </td>
+
+                                        <td>{row.wonDeals}</td>
+
+                                        <td>{row.formattedPipeline}</td>
+
+                                        <td>{row.formattedTarget}</td>
+
+                                        <td>
+                                            <span class={row.achievementClass}>
+                                                {row.formattedAchievement}
+                                            </span>
+
+                                            <template lwc:if={row.hasTarget}>
+                                                <div class="achievement-progress-track">
+                                                    <div class={row.progressClass}></div>
+                                                </div>
+                                            </template>
+                                        </td>
+
+                                    </tr>
+                                </template>
+                            </template>
+
+                            <!-- Display when no employee matches the search -->
+                            <template lwc:else>
+                                <tr>
+                                    <td colspan="7" class="no-search-results">
+                                        No salesperson matches your search.
+                                    </td>
+                                </tr>
+                            </template>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </template>
+
+        <!-- Empty state -->
+        <template lwc:if={isEmpty}>
+            <div class="empty-container">
+                <lightning-icon
+                    icon-name="utility:chart"
+                    size="large">
+                </lightning-icon>
+
+                <h2>No performance data found</h2>
+
+                <p>
+                    Closed Won opportunities or approved sales targets
+                    for the current month will appear here.
+                </p>
+            </div>
+        </template>
+
+    </section>
+</template>

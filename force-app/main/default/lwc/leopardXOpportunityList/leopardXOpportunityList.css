@@ -1,0 +1,39 @@
+.opportunity-container {
+    width: 100%;
+}
+
+.opportunity-content {
+    margin-top: 28px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    color: #64748b;
+}
+
+.opportunity-table-container {
+    margin-top: 28px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 35, 60, 0.04);
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.table-heading h3 {
+    color: #142d4e;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.table-heading span {
+    color: #64748b;
+    font-size: 13px;
+}

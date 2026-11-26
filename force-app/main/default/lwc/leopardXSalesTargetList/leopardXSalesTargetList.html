@@ -1,0 +1,90 @@
+
+<template>
+    <div class="target-container">
+
+        <!-- Component Header -->
+        <div class="target-header">
+            <div>
+                <h1>Sales Target Management</h1>
+                <p>Monitor employee targets and approval status</p>
+            </div>
+
+            <lightning-button
+                label="Refresh"
+                icon-name="utility:refresh"
+                onclick={handleRefresh}
+                disabled={isRefreshing}>
+            </lightning-button>
+        </div>
+
+        <!-- Search and Filter Controls -->
+        <div class="filter-bar">
+
+            <lightning-input
+                type="search"
+                label="Search"
+                placeholder="Search target or employee..."
+                value={searchTerm}
+                onchange={handleSearchChange}>
+            </lightning-input>
+
+            <lightning-combobox
+                label="Status"
+                value={selectedStatus}
+                options={statusOptions}
+                onchange={handleStatusChange}>
+            </lightning-combobox>
+
+        </div>
+
+        <!-- Target Record Count -->
+        <div class="record-count">
+            Showing {targetCount} targets
+        </div>
+
+        <!-- Loading -->
+        <template if:true={isLoading}>
+            <lightning-spinner
+                alternative-text="Loading Sales Targets"
+                size="medium">
+            </lightning-spinner>
+        </template>
+
+        <!-- Refresh Loading -->
+        <template if:true={isRefreshing}>
+            <div class="refresh-indicator">
+                Refreshing target records...
+            </div>
+        </template>
+
+        <!-- Error -->
+        <template if:true={errorMessage}>
+            <div class="error-message">
+                {errorMessage}
+            </div>
+        </template>
+
+        <!-- Data Table -->
+        <template if:false={isLoading}>
+            <template if:false={errorMessage}>
+
+                <template if:true={filteredTargets.length}>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={filteredTargets}
+                        columns={columns}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </template>
+
+                <template if:false={filteredTargets.length}>
+                    <div class="empty-state">
+                        No matching Sales Targets found.
+                    </div>
+                </template>
+
+            </template>
+        </template>
+
+    </div>
+</template>

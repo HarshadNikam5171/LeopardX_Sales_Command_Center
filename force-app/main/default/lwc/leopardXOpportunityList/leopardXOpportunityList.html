@@ -1,0 +1,87 @@
+<template>
+    <section class="opportunity-container">
+
+        <!-- Page Heading -->
+        <div class="page-heading">
+            <p class="eyebrow">SALES PIPELINE</p>
+            <h2>Opportunity Management</h2>
+            <p class="page-description">
+                View, search and manage your sales opportunities.
+            </p>
+        </div>
+
+        <lightning-input
+            type="search"
+            label="Search Opportunities"
+            placeholder="Search by Opportunity, Account or Stage..."
+            value={searchTerm}
+            onchange={handleSearchChange}>
+        </lightning-input>
+
+        <!-- Stage Filter -->
+        <lightning-combobox
+            name="stageFilter"
+            label="Filter by Stage"
+            value={selectedStage}
+            options={stageOptions}
+            onchange={handleStageChange}>
+        </lightning-combobox>
+
+        <!-- Refresh Opportunities -->
+        <lightning-button
+            label="Refresh Opportunities"
+            icon-name="utility:refresh"
+            variant="neutral"
+            onclick={handleRefresh}
+            disabled={isRefreshing}>
+        </lightning-button>
+
+
+        <!-- Loading State -->
+        <template lwc:if={isLoading}>
+            <div class="opportunity-content">
+                <lightning-spinner
+                    alternative-text="Loading opportunities"
+                    size="medium">
+                </lightning-spinner>
+                <p>Loading opportunities...</p>
+            </div>
+        </template>
+
+        <!-- Error State -->
+        <template lwc:elseif={errorMessage}>
+            <div class="opportunity-content">
+                <lightning-icon
+                    icon-name="utility:error"
+                    variant="error"
+                    size="large">
+                </lightning-icon>
+                <p>{errorMessage}</p>
+            </div>
+        </template>
+
+        
+
+        <!-- Opportunity Table --> 
+        <template lwc:else>
+            <div class="opportunity-table-container">
+
+                <div class="table-heading">
+                    <h3>Recent Opportunities</h3>
+                    <span>
+                        Total Records: {filteredOpportunities.length}
+                    </span>
+                </div>
+
+                <lightning-datatable
+                    key-field="Id"
+                    data={filteredOpportunities}
+                    columns={columns}
+                    hide-checkbox-column>
+                </lightning-datatable>
+
+            </div>
+        </template>
+
+    </section>
+</template>

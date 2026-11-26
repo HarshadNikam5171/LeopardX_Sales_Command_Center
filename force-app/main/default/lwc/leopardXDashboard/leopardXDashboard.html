@@ -1,0 +1,234 @@
+
+<template>
+    <div class="dashboard-shell">
+
+        <!-- Application Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-mark">
+                    <lightning-icon
+                        icon-name="standard:dashboard"
+                        size="small"
+                        alternative-text="LeopardX">
+                    </lightning-icon>
+                </div>
+
+                <div class="brand-info">
+                    <h1>LeopardX</h1>
+                    <p>Sales Command Center</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <span class="environment-label">SALES OPERATIONS</span>
+                <lightning-icon
+                    icon-name="utility:notification"
+                    size="small"
+                    alternative-text="Notifications">
+                </lightning-icon>
+                <div class="user-avatar">L</div>
+            </div>
+        </header>
+
+        <div class="app-body">
+
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <p class="nav-heading">WORKSPACE</p>
+
+                <nav aria-label="Main navigation">
+                    <template for:each={navigationItems} for:item="item">
+                        <button
+                            key={item.name}
+                            class={item.cssClass}
+                            data-view={item.name}
+                            onclick={handleNavigation}>
+                            <lightning-icon
+                                icon-name={item.icon}
+                                size="small"
+                                alternative-text={item.label}>
+                            </lightning-icon>
+                            <span>{item.label}</span>
+                        </button>
+                    </template>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <p>LEOPARDX</p>
+                    <span>Sales Management Platform</span>
+                </div>
+            </aside>
+
+            <!-- Main Workspace -->
+            <main class="main-content">
+
+                
+<template lwc:if={isOverview}>
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">BUSINESS INTELLIGENCE</p>
+            <h2>Sales Overview</h2>
+            <p class="page-description">
+                Welcome to your sales command center.
+                Monitor business performance from one place.
+            </p>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <template lwc:if={isLoading}>
+        <div class="welcome-panel">
+            <lightning-spinner
+                alternative-text="Loading dashboard data"
+                size="medium">
+            </lightning-spinner>
+            <p>Loading sales performance...</p>
+        </div>
+    </template>
+
+    <!-- Error State -->
+    <template lwc:elseif={errorMessage}>
+        <div class="welcome-panel">
+            <lightning-icon
+                icon-name="utility:error"
+                variant="error"
+                size="large">
+            </lightning-icon>
+            <p>{errorMessage}</p>
+        </div>
+    </template>
+
+    <!-- Success State -->
+    <template lwc:else>
+        <div class="kpi-grid">
+
+            <!-- Total Won Revenue -->
+            <article class="kpi-card">
+                <div class="kpi-card-header">
+                    <span>Total Won Revenue</span>
+                    <lightning-icon
+                        icon-name="utility:money"
+                        size="small">
+                    </lightning-icon>
+                </div>
+
+                <h3>
+                    <lightning-formatted-number
+                        value={summary.totalWonRevenue}  
+                       
+                        format-style="currency"
+                        currency-code="INR"
+                        maximum-fraction-digits="0">
+                    </lightning-formatted-number>
+                </h3>
+
+                <p>Revenue from Closed Won opportunities</p>
+            </article>
+
+            <!-- Won Opportunity Count -->
+            <article class="kpi-card">
+                <div class="kpi-card-header">
+                    <span>Won Opportunities</span>
+                    <lightning-icon
+                        icon-name="utility:success"
+                        size="small">
+                    </lightning-icon>
+                </div>
+
+                <h3>
+                    <lightning-formatted-number
+                        value={summary.wonOpportunityCount}
+                        maximum-fraction-digits="0">
+                    </lightning-formatted-number>
+                </h3>
+
+                <p>Total Closed Won deals</p>
+            </article>
+
+            <!-- Open Pipeline Amount -->
+            <article class="kpi-card">
+                <div class="kpi-card-header">
+                    <span>Open Pipeline</span>
+                    <lightning-icon
+                        icon-name="utility:chart"
+                        size="small">
+                    </lightning-icon>
+                </div>
+
+                <h3>
+                    <lightning-formatted-number
+                        value={summary.openPipelineAmount}
+                        format-style="currency"
+                        currency-code="INR"
+                        maximum-fraction-digits="0">
+                    </lightning-formatted-number>
+                </h3>
+
+                <p>Revenue from open opportunities</p>
+            </article>
+
+                <!-- Approved Sales Target -->
+                <article class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span>Approved Sales Target</span>
+                        <lightning-icon
+                            icon-name="utility:target"
+                            size="small">
+                        </lightning-icon>
+                    </div>
+
+                    <h3>
+                        <lightning-formatted-number
+                            value={summary.approvedSalesTarget}
+                            format-style="currency"
+                            currency-code="INR"
+                            maximum-fraction-digits="0">
+                        </lightning-formatted-number>
+                    </h3>
+
+                    <p>
+                        <lightning-formatted-number
+                            value={summary.approvedTargetCount}
+                            maximum-fraction-digits="0">
+                        </lightning-formatted-number>
+                        approved targets for the current month
+                    </p>
+                </article>
+
+                        </div>
+                    </template>
+                </template>
+
+
+                <template lwc:if={isOpportunities}>
+                    <c-leopard-x-opportunity-list></c-leopard-x-opportunity-list>
+                    <div class="page-heading">
+                        <p class="eyebrow">SALES PIPELINE</p>
+                        <h2>Opportunities</h2>
+                        <p class="page-description">
+                            Manage and monitor sales opportunities.
+                        </p>
+                    </div>
+                </template>
+
+                <!-- Sales Target Management child component -->
+                <template lwc:if={isTargets}>
+                    <c-leopard-x-sales-target-list>
+                    </c-leopard-x-sales-target-list>
+                </template>
+
+                <!-- Sales Visit Management -->
+                <template lwc:if={isVisits}>
+                    <c-leopard-x-sales-visit-list></c-leopard-x-sales-visit-list>
+                </template>
+
+                <!-- Team Performance workspace -->
+                <template lwc:if={isPerformance}>
+                    <c-leopard-x-team-performance>
+                    </c-leopard-x-team-performance>
+                </template>
+
+            </main>
+        </div>
+    </div>
+</template>
